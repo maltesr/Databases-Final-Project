@@ -1,4 +1,5 @@
 from datetime import datetime
+import os
 from typing import Optional
 import mysql.connector
 from mysql.connector.connection import MySQLConnection
@@ -16,7 +17,7 @@ def initialize():
         host="localhost",
         port=3306,
         user="root",
-        password="robert123!",
+        password=os.environ.get("DB_PASSWORD", ""),
         database="project_schema",
         autocommit=True
     ))
@@ -277,6 +278,36 @@ def send_message(user_id, friend_id, text):
             VALUES (%s, %s, %s)
         """, (chat_id, user_id, text)) #type:ignore
         db.commit()
+    except Exception as e:
+        print(f"ERROR OCCUR: {e}")
+        raise
+    finally:
+        cursor.close()
+
+def change_username(user_id, new_username):
+    cursor = get_cursor()
+    try:
+        cursor.execute("""
+            SELECT userID FROM users
+            WHERE userName = %s
+        """, (new_username,))
+
+        result = cursor.fetchone()
+
+        if result is not None:
+            raise ValueError("Username is already taken.")
+
+        cursor.execute("""
+            UPDATE users
+            SET userName = %s
+            WHERE userID = %s
+        """, (new_username, user_id))
+
+        db.commit()
+
+        if cursor.rowcount == 0:
+            raise ValueError("User does not exist.")
+
     except Exception as e:
         print(f"ERROR OCCUR: {e}")
         raise

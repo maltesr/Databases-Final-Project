@@ -13,3 +13,7 @@ pip install mysql-connector-python
 ```
 $env:DB_PASSWORD = "password"
 ```
+3. Then to run it perform:
+```
+python test_file.py
+```

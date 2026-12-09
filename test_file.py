@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, simpledialog
 
 import database
 
@@ -242,6 +242,13 @@ class FriendsPage(StatusMixin, ttk.Frame):
         header.pack(fill="x", padx=12, pady=(12, 6))
         ttk.Label(header, text="Friends", font=("Segoe UI", 16, "bold")).pack(side="left")
         ttk.Button(header, text="Log out", command=app.log_out).pack(side="right")
+
+        ttk.Button(
+            header,
+            text="Change Username",
+            command=self.change_username
+        ).pack(side="right", padx=(0, 8))
+
         ttk.Button(header, text="Add friends", command=app.show_add_friends).pack(
             side="right", padx=(0, 8)
         )
@@ -262,6 +269,36 @@ class FriendsPage(StatusMixin, ttk.Frame):
             highlightthickness=1,
         )
         self.listbox.bind("<<ListboxSelect>>", self.on_select)
+
+    def change_username(self):
+        new_username = simpledialog.askstring(
+            "Change Username",
+            "Enter your new username:",
+            parent=self
+        )
+
+        # User clicked Cancel
+        if new_username is None:
+            return
+
+        new_username = new_username.strip()
+
+        if not new_username:
+            self.set_status("Username cannot be empty.", error=True)
+            return
+
+        try:
+            database.change_username(self.app.user_id, new_username)
+
+        except ValueError as e:
+            self.set_status(str(e), error=True)
+
+        except Exception as e:
+            self.set_status(f"Something went wrong: {e}", error=True)
+
+        else:
+            self.set_status("Username changed successfully!")
+            self.refresh()
 
     def reset(self):
         """Clear the status message (called when the page is shown)."""
